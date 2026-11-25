@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Family data stays private: GEDCOM files and reports built from them
+*.ged
+static/family_tree.html
+*.csv

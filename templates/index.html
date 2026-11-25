@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Family Tree Analysis</title>
+        <link rel="stylesheet" href="{{ css_href }}" />
+        <script src="/static/Family_Tree_theme.js"></script>
+    </head>
+    <body>
+        <h1 class="report-title">
+            <span class="report-logo" aria-hidden="true">🌳</span>
+            <span class="report-text">Family Tree Analysis</span>
+        </h1>
+        <h3>Upload a GEDCOM file exported from your family tree to see who's in it, how they're related,
+            possible duplicates, lifespans and where your family lived and moved.</h3>
+
+        <div class="section form-card">
+            <h2>📂 Analyze a Tree</h2>
+            {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+            <form action="/report" method="post" enctype="multipart/form-data" id="analyzeForm">
+                <label for="ged">GEDCOM file (.ged)</label>
+                <input type="file" id="ged" name="ged" accept=".ged" required>
+                <p class="help">Relationships are measured from the tree's home person.</p>
+
+                <button type="submit" id="submitButton">Analyze</button>
+                <p class="help" id="working" hidden>Analyzing... large trees can take several seconds.</p>
+            </form>
+            <p class="privacy">Your file is analyzed in memory and is not saved on this site.</p>
+        </div>
+
+        <script>
+            document.getElementById("analyzeForm").addEventListener("submit", function () {
+                document.getElementById("submitButton").disabled = true;
+                document.getElementById("working").hidden = false;
+            });
+        </script>
+    </body>
+</html>

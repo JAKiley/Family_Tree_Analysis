@@ -1,0 +1,307 @@
+/* Layout follows RedSox_Stats/static/Red_Sox.css; colors are a genealogy-site
+   palette: warm off-white page, white cards, charcoal text, leaf-green accents. */
+:root {
+  color-scheme: light;
+  --page: #f4f2ec;        /* warm off-white */
+  --card: #ffffff;
+  --text: #333333;        /* charcoal */
+  --muted: #6b6b6b;
+  --leaf: #7ab32e;        /* leaf green */
+  --leaf-pale: #eef5e3;
+  --line: #ddd8cc;
+  --heading: #4d7a1b;     /* dark leaf: section headings and links */
+  --th-bg: #7ab32e;
+  --th-hover: #4d7a1b;
+  --error-bg: #fbeaea;
+  --error-line: #d9a0a0;
+  --error-text: #8a1f1f;
+}
+
+/* Dark mode: follows the computer's setting unless the toggle button picked one */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #1b1d18;
+    --card: #262922;
+    --text: #e6e4dc;
+    --muted: #a9a79e;
+    --leaf: #8cc63f;
+    --leaf-pale: #2e3427;
+    --line: #3d4236;
+    --heading: #a5d65e;
+    --th-bg: #4f7a1f;
+    --th-hover: #5f9126;
+    --error-bg: #3a2222;
+    --error-line: #7a3b3b;
+    --error-text: #f2b8b8;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #1b1d18;
+  --card: #262922;
+  --text: #e6e4dc;
+  --muted: #a9a79e;
+  --leaf: #8cc63f;
+  --leaf-pale: #2e3427;
+  --line: #3d4236;
+  --heading: #a5d65e;
+  --th-bg: #4f7a1f;
+  --th-hover: #5f9126;
+  --error-bg: #3a2222;
+  --error-line: #7a3b3b;
+  --error-text: #f2b8b8;
+}
+
+/* Light/dark toggle, top right */
+.theme-toggle {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--leaf);
+}
+
+.report-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center; /* centers content across the page */
+  text-align: center;
+}
+
+.report-logo {
+  font-size: 4rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.report-text {
+  line-height: 1.1;
+}
+
+/* Mobile: stack and center */
+@media (max-width: 480px) {
+  .report-title {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .report-logo {
+    font-size: 3rem; /* slightly smaller on phones */
+  }
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 20px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--page);
+}
+
+h1 {
+  color: var(--text);
+  border-bottom: 4px solid var(--leaf);
+  padding-bottom: 0.75rem;
+}
+
+h2 {
+  color: var(--heading);
+  margin: 0 auto 1rem;
+  text-align: center;
+}
+
+h3 {
+  margin: 0.5rem auto;
+  text-align: center;
+  max-width: 60rem;
+  color: var(--text);
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1rem auto;
+  max-width: 100%;
+  background: var(--card);
+}
+
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.8rem;
+  text-align: center;
+  color: var(--text);
+}
+
+th {
+  background: var(--th-bg);
+  color: white;
+}
+
+td.left {
+  text-align: left;
+}
+
+tbody tr:nth-child(odd) {
+  background-color: var(--card);
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--leaf-pale);
+}
+
+a {
+  text-decoration: none;
+  color: var(--heading);
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* --- Report extras --- */
+.section {
+  max-width: 70rem;
+  margin: 2rem auto;
+  padding: 1.5rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-x: auto; /* wide tables scroll inside the card on small screens */
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem auto;
+  font-weight: bold;
+}
+
+.more,
+.top {
+  text-align: center;
+  margin: 0.25rem auto;
+  color: var(--muted);
+}
+
+.issues {
+  max-width: 50rem;
+  margin: 0.5rem auto;
+}
+
+/* Upload form (templates/index.html) */
+.form-card {
+  max-width: 32rem;
+}
+
+.form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-card label {
+  font-weight: bold;
+  margin-top: 0.6rem;
+}
+
+.form-card input[type="text"],
+.form-card input[type="file"] {
+  font: inherit;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.form-card button {
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: bold;
+  color: white;
+  background: var(--th-bg);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.form-card button:hover {
+  background: var(--th-hover);
+}
+
+.form-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.optional,
+.help,
+.privacy {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.help {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.privacy {
+  margin: 1rem 0 0;
+  font-size: 0.9em;
+  text-align: center;
+}
+
+.error {
+  background: var(--error-bg);
+  border: 1px solid var(--error-line);
+  color: var(--error-text);
+  padding: 0.6rem 0.8rem;
+  border-radius: 4px;
+}
+
+/* Number plus bar, used for births and deaths by month */
+.bar-num {
+  display: inline-block;
+  min-width: 2.5rem;
+}
+
+.bar-track {
+  display: inline-block;
+  width: 12rem;
+  vertical-align: middle;
+}
+
+.bar {
+  display: block;
+  height: 0.8rem;
+  background: var(--leaf);
+  border-radius: 2px;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 16px;
+  }
+
+  .bar-track {
+    width: 5rem;
+  }
+}
