@@ -53,4 +53,4 @@ def too_large(_err):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=True, port=5001)   # local only; Render runs gunicorn (see render.yaml)

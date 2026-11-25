@@ -18,7 +18,8 @@ and never saved.
     .venv\Scripts\pip install -r requirements.txt
     .venv\Scripts\python app.py          # then open http://127.0.0.1:5001
 
-On Render: build command `pip install -r requirements.txt`, start command `gunicorn app:app`.
+On Render: `render.yaml` sets it up (Dashboard > New > Blueprint > this repo).
+Build command `pip install -r requirements.txt`, start command `gunicorn app:app --workers 1 --timeout 120`.
 
 ## Command line
 

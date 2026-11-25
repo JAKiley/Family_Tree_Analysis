@@ -1,0 +1,14 @@
+# Render Blueprint: Dashboard > New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: family-tree-analysis
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    # One worker keeps memory low on the free plan; big trees can take a few seconds
+    startCommand: gunicorn app:app --workers 1 --timeout 120
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
