@@ -20,6 +20,14 @@
             {% if error %}
             <p class="error" role="alert">{{ error }}</p>
             {% endif %}
+            <h3 class="report-text steps-title">How to get your tree's GEDCOM file</h3>
+            <ol class="steps">
+                <li>On Ancestry.com, go to <strong>Trees &gt; Create &amp; Manage Trees</strong>, select your
+                    tree, open <strong>Tree Settings</strong> and click <strong>Export tree</strong>.</li>
+                <li>Unzip the downloaded tree in your Downloads folder.</li>
+                <li>On RAKJAB.com, click <strong>Family Tree Analysis</strong> in the footer.</li>
+                <li>Click <strong>Choose File</strong>, pick the .ged file, then click <strong>Analyze</strong>.</li>
+            </ol>
             <form action="/report" method="post" enctype="multipart/form-data" id="analyzeForm">
                 <label for="ged">GEDCOM file (.ged)</label>
                 <input type="file" id="ged" name="ged" accept=".ged" required>

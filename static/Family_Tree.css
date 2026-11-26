@@ -205,6 +205,20 @@ a:hover {
 }
 
 /* Upload form (templates/index.html) */
+.steps-title {
+  text-align: left;
+  margin: 0 0 0.25rem;
+}
+
+.steps {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+}
+
+.steps li {
+  margin: 0.3rem 0;
+}
+
 .form-card {
   max-width: 32rem;
 }
