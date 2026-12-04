@@ -365,3 +365,11 @@ a:hover {
     width: 5rem;
   }
 }
+
+/* "Click a place..." line above a drill-down */
+.dd-hint {
+  text-align: center;
+  margin: 0.25rem auto 0;
+  font-weight: bold;
+  color: var(--heading);
+}

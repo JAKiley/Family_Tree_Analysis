@@ -147,7 +147,7 @@ class Report:
                     if caption:
                         body.append(f'<h3 class="report-text">{escape(caption)}</h3>')
                     if note:
-                        body.append(f'<p class="more">{escape(note)}</p>')
+                        body.append(f'<p class="dd-hint">{escape(note)}</p>')
                     body.append('<div class="drilldown">')
                     for label, count, rows in items:
                         body.append(f'<details><summary><span class="dd-label">{escape(str(label))}</span>'

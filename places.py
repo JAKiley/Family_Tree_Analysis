@@ -265,7 +265,7 @@ def migration_report(df, families, report, csv_path=None):
         sec.drilldown(["Name", "Uses it for", "Birth", "Marriage", "Death"], items,
                       caption="Most common places that couldn't be matched (add them to places.py)",
                       left={0, 1, 2, 3, 4},
-                      note="Click a place to see who it's recorded for, with their birth, "
+                      note="👉 Click a place to see the individuals who use it, with their birth, "
                            "marriage and death.")
 
     # --- Where people were born / died ---
