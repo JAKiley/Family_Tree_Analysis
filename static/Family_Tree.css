@@ -291,6 +291,52 @@ a:hover {
   border-radius: 4px;
 }
 
+/* Drill-down rows: click a place to open the people behind it */
+.drilldown {
+  max-width: 60rem;
+  margin: 1rem auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.drilldown details:nth-child(even) > summary {
+  background: var(--leaf-pale);
+}
+
+.drilldown details + details {
+  border-top: 1px solid var(--line);
+}
+
+.drilldown summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  background: var(--card);
+}
+
+.drilldown summary::before {
+  content: "\25B8"; /* right-pointing triangle */
+  color: var(--heading);
+  margin-right: 0.5rem;
+}
+
+.drilldown details[open] > summary::before {
+  content: "\25BE"; /* down-pointing triangle */
+}
+
+.drilldown .dd-label {
+  flex: 1;
+  font-weight: bold;
+}
+
+.drilldown details > table {
+  margin: 0.5rem auto 1rem;
+  font-size: 0.92em;
+}
+
 /* Number plus bar, used for births and deaths by month */
 .bar-num {
   display: inline-block;

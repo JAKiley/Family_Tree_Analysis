@@ -21,7 +21,8 @@ class Bar:
 
     def __init__(self, value, biggest):
         self.value = value
-        self.width = round(value * 100 / biggest) if biggest else 0
+        # biggest is NaN when nothing was counted (e.g. a tree with no full dates)
+        self.width = round(value * 100 / biggest) if biggest and not pd.isna(biggest) else 0
 
 
 class Section:
@@ -44,6 +45,13 @@ class Section:
         A cell can be a list, which is shown one item per line."""
         self.blocks.append(("table", caption, list(columns), [list(r) for r in rows],
                             set(left), more))
+
+    def drilldown(self, columns, items, caption=None, left=(), note=None):
+        """Rows that open to show detail, without JavaScript.
+        items: (label, count, rows) - clicking the label shows `rows` under `columns`."""
+        self.blocks.append(("drilldown", caption, list(columns),
+                            [(label, count, [list(r) for r in rows]) for label, count, rows in items],
+                            set(left), note))
 
     def list(self, items, caption=None):
         """A short bulleted list."""
@@ -134,6 +142,19 @@ class Report:
                 elif kind == "table":
                     _, caption, columns, rows, left, more = block
                     body.append(_render_table(caption, columns, rows, left, more))
+                elif kind == "drilldown":
+                    _, caption, columns, items, left, note = block
+                    if caption:
+                        body.append(f'<h3 class="report-text">{escape(caption)}</h3>')
+                    if note:
+                        body.append(f'<p class="more">{escape(note)}</p>')
+                    body.append('<div class="drilldown">')
+                    for label, count, rows in items:
+                        body.append(f'<details><summary><span class="dd-label">{escape(str(label))}</span>'
+                                    f'<span class="dd-count">{escape(str(count))}</span></summary>')
+                        body.append(_render_table(None, columns, rows, left))
+                        body.append("</details>")
+                    body.append("</div>")
                 elif kind == "list":
                     _, caption, items = block
                     if caption:

@@ -232,6 +232,7 @@ def parse_gedcom(lines):
                     "death_place": None,
                     "burial_place": None,
                     "residences": [],   # list of {"date": ..., "place": ...}
+                    "marriages": [],    # list of {"date": ..., "place": ..., "spouse": INDI id or None}
                     "famc": None,       # family this person was a child in
                     "profile_photo": None,  # FTM _PHOTO, or Ancestry's OBJE marked _PRIM Y
                     "media": [],            # every photo/record attached directly to the person
@@ -242,6 +243,7 @@ def parse_gedcom(lines):
                     "husb": None, "wife": None, "chil": [],
                     "child_rel": {},      # child id -> {"father": "step", "mother": "adopted", ...}
                     "extra_parents": [],  # a 2nd HUSB or WIFE line (shouldn't happen)
+                    "marr_date": None, "marr_place": None,
                 }
                 families[tag] = current_family
             elif value == "OBJE":
@@ -259,7 +261,13 @@ def parse_gedcom(lines):
 
         # --- Family records: parents and children ---
         if current_family is not None:
-            if level == 1 and tag in ("HUSB", "WIFE") and value is not None:
+            if level == 1:
+                current_event = tag
+            if level == 2 and current_event == "MARR" and tag in ("DATE", "PLAC"):
+                field = "marr_date" if tag == "DATE" else "marr_place"
+                if current_family[field] is None:
+                    current_family[field] = value
+            elif level == 1 and tag in ("HUSB", "WIFE") and value is not None:
                 if current_family[tag.lower()] is None:
                     current_family[tag.lower()] = value
                 else:
@@ -293,6 +301,8 @@ def parse_gedcom(lines):
                 current_person["famc"] = value
             elif tag == "RESI":
                 current_person["residences"].append({"date": None, "place": None})
+            elif tag == "MARR":   # some trees put the marriage on the person, not the family
+                current_person["marriages"].append({"date": None, "place": None, "spouse": None})
             elif tag == "_PHOTO" and value:
                 current_person["profile_photo"] = value
             elif tag == "OBJE" and value:
@@ -310,9 +320,21 @@ def parse_gedcom(lines):
                     current_person[field] = value
             elif current_event == "RESI" and tag in ("DATE", "PLAC"):
                 current_person["residences"][-1]["date" if tag == "DATE" else "place"] = value
+            elif current_event == "MARR" and tag in ("DATE", "PLAC"):
+                current_person["marriages"][-1]["date" if tag == "DATE" else "place"] = value
             elif current_event == "OBJE" and tag == "_PRIM" and (value or "").upper().startswith("Y"):
                 if current_person["profile_photo"] is None and current_person["media"]:
                     current_person["profile_photo"] = current_person["media"][-1]
+
+    # Family marriages belong to both spouses
+    by_id = {p["id"]: p for p in individuals}
+    for fam in families.values():
+        if not (fam["marr_date"] or fam["marr_place"]):
+            continue
+        for me, spouse in ((fam["husb"], fam["wife"]), (fam["wife"], fam["husb"])):
+            if me in by_id:
+                by_id[me]["marriages"].append(
+                    {"date": fam["marr_date"], "place": fam["marr_place"], "spouse": spouse})
 
     return individuals, families, media
 

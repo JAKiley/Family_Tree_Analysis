@@ -9,7 +9,7 @@ comma-separated parts from right to left, which is how GEDCOM orders them
 (smallest place first, country last).
 """
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 
 import pandas as pd
 
@@ -165,6 +165,21 @@ def _clean_name(name):
     return ' '.join(str(name).replace('/', ' ').split())
 
 
+def _unique_marriages(marriages):
+    """A person's marriages with exact repeats removed (a tree can record the same
+    marriage on the family and on the person)."""
+    seen, result = set(), []
+    ordered = sorted(marriages, key=lambda m: m.get("spouse") is None) if isinstance(marriages, list) else []
+    for m in ordered:   # ones that name the spouse first
+        key = (m.get("date"), m.get("place"), m.get("spouse"))
+        loose = (m.get("date"), m.get("place"))
+        if key in seen or (m.get("spouse") is None and loose in {k[:2] for k in seen}):
+            continue
+        seen.add(key)
+        result.append(m)
+    return result
+
+
 def _count_rows(counter_or_series, limit):
     items = (counter_or_series.most_common(limit) if isinstance(counter_or_series, Counter)
              else list(counter_or_series.head(limit).items()))
@@ -212,15 +227,46 @@ def migration_report(df, families, report, csv_path=None):
     n = len(df)
     sec = report.section("Places and Migration", "🗺️")
 
+    # Places that couldn't be matched, with who uses them, so they can be fixed in the tree
     unresolved = Counter()
-    for prefix in ("birth", "death", "burial"):
-        mask = df[f"{prefix}_place"].notna() & df[f"{prefix}_area"].isna()
-        unresolved.update(p for p in df.loc[mask, f"{prefix}_place"]
-                          if str(p).strip().lower() not in IGNORED_PARTS)
+    users = defaultdict(list)    # place -> [(row, ["Birth", "Marriage", ...])]
+    for _, row in df.iterrows():
+        events = [("Birth", row["birth_place"]), ("Death", row["death_place"]),
+                  ("Burial", row["burial_place"])]
+        events += [("Marriage", m["place"]) for m in _unique_marriages(row["marriages"])]
+        used = defaultdict(list)
+        for label, place in events:
+            if place is None or pd.isna(place) or str(place).strip().lower() in IGNORED_PARTS:
+                continue
+            if area_label(*parse_place(place)) is None:
+                unresolved[place] += 1
+                used[place].append(label)
+        for place, labels in used.items():
+            users[place].append((row, labels))
+
     if unresolved:
-        sec.table(["Place", "Times"], _count_rows(unresolved, 10),
-                  caption="Most common places that couldn't be matched (add them to places.py)",
-                  left={0})
+        names = dict(zip(df["id"], df["full_name"].map(_clean_name)))
+
+        def event(date, place):
+            parts = [str(v) for v in (date, place) if v is not None and pd.notna(v) and str(v).strip()]
+            return ", ".join(parts)
+
+        items = []
+        for place, count in unresolved.most_common(10):
+            rows = []
+            for row, labels in sorted(users[place], key=lambda u: _clean_name(u[0]["full_name"])):
+                marriages = [event(m["date"], m["place"])
+                             + (f" (to {names[m['spouse']]})" if m["spouse"] in names else "")
+                             for m in _unique_marriages(row["marriages"])]
+                rows.append([_clean_name(row["full_name"]), ", ".join(labels),
+                             event(row["birth_date"], row["birth_place"]),
+                             marriages, event(row["death_date"], row["death_place"])])
+            items.append((place, count, rows))
+        sec.drilldown(["Name", "Uses it for", "Birth", "Marriage", "Death"], items,
+                      caption="Most common places that couldn't be matched (add them to places.py)",
+                      left={0, 1, 2, 3, 4},
+                      note="Click a place to see who it's recorded for, with their birth, "
+                           "marriage and death.")
 
     # --- Where people were born / died ---
     sec.table(["State / country", "Births"], _count_rows(df["birth_area"].value_counts(), 15),
