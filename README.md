@@ -4,9 +4,10 @@ Uses Python, pandas and Flask to analyze a GEDCOM family tree file and show the 
 2. Relationship to Root Person - how everyone connects to the root person (ancestor, blood relative, in-law, ...)
 3. Possible Duplicate People - people who look like they were entered twice, scored and explained
 4. Children With More Than One Set of Parents - unmarked step-parents and parents entered twice
-5. Profile Pictures - who has one, and pictures that look attached to the wrong person
-6. Lifespan Analysis - by century, men vs women, surname, and birth/death month
-7. Places and Migration - birthplaces, immigrants, moves within a lifetime and between generations
+5. Gender Check - people with no gender recorded, and first names that usually belong to the other gender
+6. Profile Pictures - who has one, and pictures that look attached to the wrong person
+7. Lifespan Analysis - by century, men vs women, surname, and birth/death month
+8. Places and Migration - birthplaces, immigrants, moves within a lifetime and between generations
 
 ## Web app
 
@@ -39,7 +40,7 @@ They use a small made-up GEDCOM, so no real family data is needed.
 ## How it fits together
 
 - `Gedcom.py` reads the GEDCOM lines, cleans the dates, and `analyze()` runs each report.
-- Each report module (`relationships.py`, `duplicates.py`, `parents.py`, `photos.py`,
+- Each report module (`relationships.py`, `duplicates.py`, `parents.py`, `gender.py`, `photos.py`,
   `lifespan.py`, `places.py`) adds a section of stats and tables to a `Report`.
 - `report.py` turns those sections into HTML. Styling is in `static/Family_Tree.css`.
 - `app.py` and `templates/index.html` are the upload form and web routes.

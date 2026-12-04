@@ -12,6 +12,7 @@ from relationships import relationship_report
 from duplicates import duplicate_report
 from parents import multiple_parents_report
 from photos import profile_photo_report
+from gender import gender_report
 from report import Report
 
 MONTH_MAP = {
@@ -390,6 +391,9 @@ def analyze(lines, root_person, source_name, modified=None, strict_root=False):
 
     # --- Children linked to more than one set of parents (see parents.py) ---
     multiple_parents_report(df, families, report)
+
+    # --- Unknown gender and names that don't match the gender (see gender.py) ---
+    gender_report(df, report)
 
     # --- Profile pictures (see photos.py) ---
     profile_photo_report(df, media, report, relationships)
